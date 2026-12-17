@@ -143,3 +143,22 @@ Gate failed; the planned full multi-task experiment was not launched.
 This yields an **audit-first rigor ladder**: spend added verification budget on
 fully auditing a few top-ranked candidates rather than spreading noisy partial
 verification across many candidates.
+
+## Study 8: Full confirmation of audit-first rigor ladder
+
+- Code: `experiments/cprs/run_verify_full.py`
+- Report: `docs/verify_allocation_full_report.md`
+- Three fresh tasks: new FashionMNIST-Spurious partition/test complement,
+  MNIST-Spurious, SyntheticNonlinear-Spurious.
+- 20 new seeds × three difficulties per task; 128-candidate pool; audit tiers
+  K=1…128; sealed 3,000-image test sets.
+- Task-dependent audit depth matched exhaustive K=128 under a pre-registered 2%
+  relative non-inferiority bound:
+  - Fashion: K=16, 87.5% verification saving;
+  - MNIST: K=4, 96.9% saving;
+  - Synthetic: K=32, 75.0% saving.
+- Search-ranked audits strongly beat random-ranked audits; raw search top-1 is
+  already serviceable, supporting the R0-to-R3 anytime rigor ladder.
+
+The universal pilot claim “K=4 always matches exhaustive” is rejected; the
+task-dependent audit-first conclusion is confirmed across all three tasks.

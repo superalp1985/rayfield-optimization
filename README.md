@@ -21,9 +21,9 @@ THEORY  →  DIRECTIONAL FRAMES  →  MULTISCALE SENSING  →  ORACLE GAP  →  
 - **An oracle gap has two different sources.** It decomposes as $G_{\mathrm{oracle}}=G_{\mathrm{repr}}+G_{\mathrm{select}}$. The first term asks whether a good route was exposed; the second asks whether it was selected and validated.
 - **Negative one-shot mean can coexist with tail value.** Under an explicit independent-attempt model, repeated tries raise the probability of at least one hit; route reuse can eventually move the mean above zero. These reuse curves are **model projections**, not observed long-run deployments.
 - **The Transformer mechanism chain works in a tiny causal model.** At the same 8-token budget, structured four-plan exploration reached **100%** verified success versus **40.2%** for temperature best-of-4 and **23.1%** for greedy default. Consolidating verified rare trajectories raised greedy default pass@1 to **86.0%**, while exposing partial skill forgetting.
-- **An audit-first rigor ladder can replace expensive exhaustive selection.** On FashionMNIST-Spurious, fully verifying only the top **4** search-ranked candidates used **384** verification evaluations and matched exhaustive verification of 64 candidates with **6,144** evaluations—about **16× less** verification compute.
+- **An audit-first rigor ladder can replace expensive exhaustive selection.** Across three fresh tasks (20 seeds each, 128 candidates), fully auditing only the search-ranked top candidates matched exhaustive verification under a pre-registered 2% non-inferiority bound. Required depth was task-dependent: **K=4, 16, and 32**, reducing verification compute by **75%–96.9%**.
 
-> **Status:** research snapshot `v0.2`  
+> **Status:** research snapshot `v0.3`  
 > The repository contains mathematical notes, completed negative studies, two new mechanism experiments, and a completed tiny-Transformer mechanism pilot. The Transformer result is synthetic and is **not** a validated natural-language LLM architecture or a new state-of-the-art optimizer.
 
 ## Research questions
@@ -155,7 +155,7 @@ The repository deliberately keeps positive mechanisms, negative results, and mod
 | **Directional frames** | $d=2,5,10,20$; random, antipodal, orthogonal frames | Coverage and conditioning separate; orthogonal frames reduce noisy-gradient MSE by orders of magnitude in hard settings. | Mathematical mechanism |
 | **Tail option and reuse** | Empirical one-shot gains plus independent-attempt simulation | Low hit rate can yield a meaningful at-least-one-hit probability; reuse can move the long-run mean positive. | Empirical + model projection |
 | **Tiny causal Transformer** | 90,030 parameters; 3 training seeds; 160 verified tasks per seed | Macro-plan exploration beats matched-budget temperature sampling; verified rare routes consolidate into default pass@1, with partial forgetting and failed entropy gating. | Synthetic mechanism pilot |
-| **Audit-first verification ladder** | FashionMNIST-Spurious; 6 seeds × 3 difficulties; 64-candidate pool | Ranked top-4 full verification matches exhaustive 64-way selection at 1/16 verification budget; noisy successive halving loses. | Fresh-task engineering pilot |
+| **Audit-first verification ladder** | 3 fresh tasks; 20 seeds × 3 difficulties; 128-candidate pool | Task-dependent top-K full audits match exhaustive selection with 75%–96.9% less verification compute; search ranking strongly beats random ranking. | Multi-task confirmation |
 
 ### MRDS-R: rare opportunity does not make rotation automatically useful
 
@@ -180,21 +180,25 @@ Old far-field cache entries produced **zero** direct moves. The tested trigger m
 
 ### Audit-first rigor ladder
 
-![Verification budget ladder: top-K full audits versus partial screening](results/verify_allocation_pilot/verification_ladder_summary.png)
+![Full confirmation of the audit-first rigor ladder across three tasks](results/verify_allocation_full/verification_full_summary.png)
 
-On the fresh FashionMNIST-Spurious pilot, the planned nested successive-halving
-policy failed (-24.4% anytime AUC, 0/6 winning seeds). The stronger engineering
-pattern is different: preserve the search ranking and **fully audit the top few
-candidates**.
+The pilot's universal “K=4 is enough” claim did **not** survive full
+confirmation. The stronger, task-dependent result did. The complete study used
+new FashionMNIST-Spurious splits, MNIST-Spurious, and a nonlinear synthetic
+task: 20 new seeds × 3 difficulties per task, 128 candidates, nested audit
+tiers, and sealed 3,000-image test sets.
 
-- search top-1: verify OOD CE **0.4681**, test OOD CE **0.5001**;
-- ranked top-4 full verification: verify **0.4290**, test **0.4676**;
-- exhaustive 64-candidate verification: verify **0.4303**, test **0.4679**.
+| Task | Smallest non-inferior K vs exhaustive 128 | Relative test gap | Verification saving |
+|---|---:|---:|---:|
+| FashionMNIST fresh | **16** | +0.68% (95% CI −0.04%, +1.46%) | **87.5%** |
+| MNIST-Spurious | **4** | −4.57% (95% CI −8.28%, −0.93%) | **96.9%** |
+| SyntheticNonlinear | **32** | −0.59% (95% CI −1.77%, 0.00%) | **75.0%** |
 
-Thus four complete audits matched the exhaustive 64-candidate reference using
-16× fewer verification evaluations. This gives a concrete user-facing rigor
-ladder: R0 no extra audit, R1 audit top 2–4, R2 audit top 8, R3 exhaustive or
-certified selection.
+At K=4, search-ranked audits averaged test OOD CE **0.7291** versus **1.0401**
+for random-ranked audits. Thus cheap ranking quality is the active ingredient;
+audit depth then adapts to task difficulty. The practical ladder is R0 raw
+search top-1, R1 audit top 2–4, R2 audit top 8–16, R3 audit top 32–64 or
+exhaustive/certified selection.
 
 Detailed reports:
 
