@@ -93,3 +93,21 @@ one-shot negative mean and “one success is enough after reuse” can coexist.
 4. Hard loss-budget gating by remaining time, query budget, and recovery cost.
 5. Transformer reasoning: budget-gated macro-plan exploration followed by
    verifier-based commitment and distillation/reuse.
+
+## Study 5: Tiny causal Transformer and route consolidation
+
+- Code: `experiments/run_transformer_tail.py`
+- Results: `results/transformer_tail/`
+- Model: 90,030-parameter causal Transformer; three training seeds.
+- Task: four arithmetic routes, biased default plan 0, explicit skill context
+  for each alternative plan, deterministic verifier, disjoint test pairs.
+- Before consolidation, at 8 generated tokens: greedy 23.1%, temperature
+  best-of-4 40.2%, structured four-plan exploration 100.0%.
+- Verified rare-plan trajectories consolidate into the default policy:
+  greedy pass@1 increases from 23.1% to 86.0%.
+- Forced-plan accuracy falls from 100.0% to 92.8%, exposing partial forgetting.
+- Default-plan entropy is nearly uncorrelated with correctness, so raw entropy
+  is not a valid adventure switch in this biased policy.
+
+This is a mechanism proof in a synthetic task, not a natural-language LLM
+result.

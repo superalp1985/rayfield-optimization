@@ -1,0 +1,9 @@
+phase,policy,budget_attempts,generated_tokens,mean,std,min,max
+after_consolidation,greedy_default,1,2,0.8604166666666666,0.026020824993326586,0.83125,0.88125
+after_consolidation,macro_plan_exploration,4,8,0.9291666666666667,0.007216878364870297,0.925,0.9375
+after_consolidation,temperature_best_of_N,4,8,0.8604166666666666,0.026020824993326586,0.83125,0.88125
+after_consolidation,temperature_best_of_N,16,32,0.8604166666666666,0.026020824993326586,0.83125,0.88125
+before_consolidation,greedy_default,1,2,0.23124999999999998,0.022534695471649942,0.20625,0.25
+before_consolidation,macro_plan_exploration,4,8,1.0,0.0,1.0,1.0
+before_consolidation,temperature_best_of_N,4,8,0.40208333333333335,0.05388548815157317,0.34375,0.45
+before_consolidation,temperature_best_of_N,16,32,0.7104166666666667,0.09967394761588073,0.6,0.79375

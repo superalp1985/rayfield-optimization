@@ -99,3 +99,69 @@ and after consolidation.
 
 If any of these holds, the result is an application negative result rather
 than support for a Transformer method.
+
+## 6. First mechanism pilot: actual results
+
+`experiments/run_transformer_tail.py` implements a real 90,030-parameter
+causal decoder Transformer on a synthetic four-route arithmetic task.
+
+- Four macro plans correspond to add, absolute difference, multiply, and max.
+- Default-mode training biases plan 0 heavily but retains a small probability
+  of alternative plans.
+- A separate skill-mode context exposes each plan token and teaches the model
+  to execute that plan's arithmetic skill.
+- A deterministic verifier checks whether the answer matches the target cue.
+- Test pairs are disjoint from training pairs; three independent training
+  seeds are used, with 160 verified tasks per seed.
+
+### Matched token budget before consolidation
+
+| Policy | Generated tokens | Verified success |
+|---|---:|---:|
+| Greedy default | 2 | 23.1% |
+| Temperature best-of-4 | 8 | 40.2% |
+| Temperature best-of-16 | 32 | 71.0% |
+| Structured macro-plan exploration, K=4 | 8 | **100.0%** |
+
+The macro-route hit curve is 25.0% (K=1), 48.3% (K=2), 74.0% (K=3), and
+100.0% (K=4). When a plan token is forced, the model's plan-conditioned answer
+accuracy is 100.0%. This directly realizes the intended mechanism: the model
+already possesses route-specific skills, while the default policy does not
+propose the rare route often enough.
+
+### Consolidation after verified rare successes
+
+Verified plan-conditioned trajectories are rejection-sampled and used to
+fine-tune the default policy, with partial replay of skill examples.
+
+| Metric | Before consolidation | After consolidation |
+|---|---:|---:|
+| Greedy default pass@1 | 23.1% | **86.0%** |
+| Forced-plan answer accuracy | 100.0% | 92.8% |
+| Four-plan macro success | 100.0% | 92.9% |
+
+The default mode improves by **+62.9 percentage points**, supporting the
+“rare exploration → verified success → default consolidation” inference.
+However, the 7.2-point drop in forced-plan accuracy is evidence of partial
+catastrophic forgetting. Consolidation is not free; replay or parameter
+isolation is needed.
+
+### What failed
+
+Raw default-plan entropy is almost uncorrelated with greedy correctness
+(point-biserial correlation about 0.04 across seeds). Exploring the highest
+entropy 25% of tasks raises pass@1 from 23.1% to 41.5%, but the explore rate is
+25%, matching the roughly 25% target-route rate; this is not evidence that
+entropy identified failures. Raw model entropy is not a validated adventure
+switch for a confidently biased policy. Better gating needs calibrated
+uncertainty, verifier-derived signals, or externally supplied resource slack.
+
+### Scope
+
+This is a **synthetic mechanism proof**, not evidence that a real LLM gains
+the same effect. The toy deliberately gives the controller perfect verifier
+feedback and pre-learned plan-specific skills. Real tasks must repeat the
+experiment with a process/outcome verifier, matched test-time budgets, and
+held-out natural-language or code tasks.
+
+![Transformer mechanism pilot](../results/transformer_tail/transformer_tail_summary.png)

@@ -1,0 +1,272 @@
+[
+  {
+    "seed": 0,
+    "train_pairs": 60,
+    "test_pairs": 40,
+    "test_tasks": 160,
+    "base_train_loss_start": 2.623768707009049,
+    "base_train_loss_end": 0.11593253459479358,
+    "consolidation_loss_start": 0.7395620610082173,
+    "consolidation_loss_end": 0.03231648439442382,
+    "before": {
+      "greedy_pass": 0.2375,
+      "greedy_answer_accuracy_given_plan0": 0.2375,
+      "skill_accuracy_target_plan": 0.25,
+      "skill_answer_accuracy_given_forced_plan": 1.0,
+      "macro_pass": {
+        "1": 0.25,
+        "2": 0.475,
+        "3": 0.73125,
+        "4": 1.0
+      },
+      "temperature_pass_at_n": {
+        "1": 0.23125,
+        "2": 0.33125,
+        "4": 0.4125,
+        "8": 0.56875,
+        "16": 0.7375,
+        "32": 0.86875
+      },
+      "mean_entropy": 0.7766408436000347,
+      "mean_default_plan0_probability": 0.7736350476741791,
+      "entropy_correct_point_biserial": 0.007654853497290183,
+      "entropy_gates": {
+        "top_25pct_entropy": {
+          "explore_rate": 0.25,
+          "pass_at_1": 0.425,
+          "mean_generated_tokens": 3.5
+        },
+        "top_50pct_entropy": {
+          "explore_rate": 0.5,
+          "pass_at_1": 0.6125,
+          "mean_generated_tokens": 5.0
+        },
+        "top_75pct_entropy": {
+          "explore_rate": 0.75,
+          "pass_at_1": 0.80625,
+          "mean_generated_tokens": 6.5
+        }
+      }
+    },
+    "after": {
+      "greedy_pass": 0.83125,
+      "greedy_answer_accuracy_given_plan0": 0.16875,
+      "skill_accuracy_target_plan": 0.234375,
+      "skill_answer_accuracy_given_forced_plan": 0.940625,
+      "macro_pass": {
+        "1": 0.225,
+        "2": 0.4375,
+        "3": 0.675,
+        "4": 0.9375
+      },
+      "temperature_pass_at_n": {
+        "1": 0.825,
+        "2": 0.83125,
+        "4": 0.83125,
+        "8": 0.83125,
+        "16": 0.83125,
+        "32": 0.83125
+      },
+      "mean_entropy": 0.021509196911938488,
+      "mean_default_plan0_probability": 0.2483982292221299,
+      "entropy_correct_point_biserial": -0.16123725625724894,
+      "entropy_gates": {
+        "top_25pct_entropy": {
+          "explore_rate": 0.25,
+          "pass_at_1": 0.8875,
+          "mean_generated_tokens": 3.5
+        },
+        "top_50pct_entropy": {
+          "explore_rate": 0.5,
+          "pass_at_1": 0.925,
+          "mean_generated_tokens": 5.0
+        },
+        "top_75pct_entropy": {
+          "explore_rate": 0.75,
+          "pass_at_1": 0.95,
+          "mean_generated_tokens": 6.5
+        }
+      }
+    }
+  },
+  {
+    "seed": 1,
+    "train_pairs": 60,
+    "test_pairs": 40,
+    "test_tasks": 160,
+    "base_train_loss_start": 2.396138188860438,
+    "base_train_loss_end": 0.11418757884352057,
+    "consolidation_loss_start": 0.7121720887147464,
+    "consolidation_loss_end": 0.02058901710149187,
+    "before": {
+      "greedy_pass": 0.20625,
+      "greedy_answer_accuracy_given_plan0": 0.20625,
+      "skill_accuracy_target_plan": 0.25,
+      "skill_answer_accuracy_given_forced_plan": 1.0,
+      "macro_pass": {
+        "1": 0.25,
+        "2": 0.4875,
+        "3": 0.75625,
+        "4": 1.0
+      },
+      "temperature_pass_at_n": {
+        "1": 0.26875,
+        "2": 0.29375,
+        "4": 0.34375,
+        "8": 0.43125,
+        "16": 0.6,
+        "32": 0.79375
+      },
+      "mean_entropy": 0.6198053225874901,
+      "mean_default_plan0_probability": 0.8371330447494983,
+      "entropy_correct_point_biserial": 0.09013315298020712,
+      "entropy_gates": {
+        "top_25pct_entropy": {
+          "explore_rate": 0.25,
+          "pass_at_1": 0.3875,
+          "mean_generated_tokens": 3.5
+        },
+        "top_50pct_entropy": {
+          "explore_rate": 0.5,
+          "pass_at_1": 0.5875,
+          "mean_generated_tokens": 5.0
+        },
+        "top_75pct_entropy": {
+          "explore_rate": 0.75,
+          "pass_at_1": 0.78125,
+          "mean_generated_tokens": 6.5
+        }
+      }
+    },
+    "after": {
+      "greedy_pass": 0.86875,
+      "greedy_answer_accuracy_given_plan0": 0.21875,
+      "skill_accuracy_target_plan": 0.23125,
+      "skill_answer_accuracy_given_forced_plan": 0.9234375,
+      "macro_pass": {
+        "1": 0.225,
+        "2": 0.45,
+        "3": 0.69375,
+        "4": 0.925
+      },
+      "temperature_pass_at_n": {
+        "1": 0.86875,
+        "2": 0.86875,
+        "4": 0.86875,
+        "8": 0.86875,
+        "16": 0.86875,
+        "32": 0.86875
+      },
+      "mean_entropy": 0.016791927671874873,
+      "mean_default_plan0_probability": 0.24893513016377256,
+      "entropy_correct_point_biserial": -0.02936907907503073,
+      "entropy_gates": {
+        "top_25pct_entropy": {
+          "explore_rate": 0.25,
+          "pass_at_1": 0.875,
+          "mean_generated_tokens": 3.5
+        },
+        "top_50pct_entropy": {
+          "explore_rate": 0.5,
+          "pass_at_1": 0.8875,
+          "mean_generated_tokens": 5.0
+        },
+        "top_75pct_entropy": {
+          "explore_rate": 0.75,
+          "pass_at_1": 0.9,
+          "mean_generated_tokens": 6.5
+        }
+      }
+    }
+  },
+  {
+    "seed": 2,
+    "train_pairs": 60,
+    "test_pairs": 40,
+    "test_tasks": 160,
+    "base_train_loss_start": 2.4844866933049383,
+    "base_train_loss_end": 0.11334276231559547,
+    "consolidation_loss_start": 0.5863368527247356,
+    "consolidation_loss_end": 0.0167144599585579,
+    "before": {
+      "greedy_pass": 0.25,
+      "greedy_answer_accuracy_given_plan0": 0.25,
+      "skill_accuracy_target_plan": 0.25,
+      "skill_answer_accuracy_given_forced_plan": 1.0,
+      "macro_pass": {
+        "1": 0.25,
+        "2": 0.4875,
+        "3": 0.73125,
+        "4": 1.0
+      },
+      "temperature_pass_at_n": {
+        "1": 0.24375,
+        "2": 0.33125,
+        "4": 0.45,
+        "8": 0.61875,
+        "16": 0.79375,
+        "32": 0.93125
+      },
+      "mean_entropy": 0.728080452606082,
+      "mean_default_plan0_probability": 0.7946307465434075,
+      "entropy_correct_point_biserial": 0.022359865932510464,
+      "entropy_gates": {
+        "top_25pct_entropy": {
+          "explore_rate": 0.25,
+          "pass_at_1": 0.43125,
+          "mean_generated_tokens": 3.5
+        },
+        "top_50pct_entropy": {
+          "explore_rate": 0.5,
+          "pass_at_1": 0.60625,
+          "mean_generated_tokens": 5.0
+        },
+        "top_75pct_entropy": {
+          "explore_rate": 0.75,
+          "pass_at_1": 0.8125,
+          "mean_generated_tokens": 6.5
+        }
+      }
+    },
+    "after": {
+      "greedy_pass": 0.88125,
+      "greedy_answer_accuracy_given_plan0": 0.23125,
+      "skill_accuracy_target_plan": 0.23125,
+      "skill_answer_accuracy_given_forced_plan": 0.9203125,
+      "macro_pass": {
+        "1": 0.2375,
+        "2": 0.45625,
+        "3": 0.68125,
+        "4": 0.925
+      },
+      "temperature_pass_at_n": {
+        "1": 0.88125,
+        "2": 0.88125,
+        "4": 0.88125,
+        "8": 0.88125,
+        "16": 0.88125,
+        "32": 0.88125
+      },
+      "mean_entropy": 0.015189310075948015,
+      "mean_default_plan0_probability": 0.24900986026959798,
+      "entropy_correct_point_biserial": 0.04511937181159872,
+      "entropy_gates": {
+        "top_25pct_entropy": {
+          "explore_rate": 0.25,
+          "pass_at_1": 0.8875,
+          "mean_generated_tokens": 3.5
+        },
+        "top_50pct_entropy": {
+          "explore_rate": 0.5,
+          "pass_at_1": 0.90625,
+          "mean_generated_tokens": 5.0
+        },
+        "top_75pct_entropy": {
+          "explore_rate": 0.75,
+          "pass_at_1": 0.90625,
+          "mean_generated_tokens": 6.5
+        }
+      }
+    }
+  }
+]

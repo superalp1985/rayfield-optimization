@@ -28,9 +28,10 @@ THEORY  →  DIRECTIONAL FRAMES  →  MULTISCALE SENSING  →  ORACLE GAP  →  
   \]
   The first asks whether a good route was exposed; the second asks whether it was selected and validated.
 - **Negative one-shot mean can coexist with tail value.** Under an explicit independent-attempt model, repeated tries raise the probability of at least one hit; route reuse can eventually move the mean above zero. These reuse curves are **model projections**, not observed long-run deployments.
+- **The Transformer mechanism chain works in a tiny causal model.** At the same 8-token budget, structured four-plan exploration reached **100%** verified success versus **40.2%** for temperature best-of-4 and **23.1%** for greedy default. Consolidating verified rare trajectories raised greedy default pass@1 to **86.0%**, while exposing partial skill forgetting.
 
 > **Status:** research snapshot `v0.1`  
-> The repository contains mathematical notes, completed negative studies, two new mechanism experiments, and falsifiable Transformer hypotheses. It does **not** claim a new state-of-the-art optimizer or a validated Transformer architecture.
+> The repository contains mathematical notes, completed negative studies, two new mechanism experiments, and a completed tiny-Transformer mechanism pilot. The Transformer result is synthetic and is **not** a validated natural-language LLM architecture or a new state-of-the-art optimizer.
 
 ## Research questions
 
@@ -160,6 +161,7 @@ The repository deliberately keeps positive mechanisms, negative results, and mod
 | **MRDS-R — rotating directions** | 100 fresh hidden-fork maps; 7,000 closed-loop runs; 24,000 frozen-state rows | True opportunities were sparse, but rotating frames did not cover more true improvements than fixed frames and lost to local tracking in average cost. | Empirical / negative |
 | **Directional frames** | \(d=2,5,10,20\); random, antipodal, orthogonal frames | Coverage and conditioning separate; orthogonal frames reduce noisy-gradient MSE by orders of magnitude in hard settings. | Mathematical mechanism |
 | **Tail option and reuse** | Empirical one-shot gains plus independent-attempt simulation | Low hit rate can yield a meaningful at-least-one-hit probability; reuse can move the long-run mean positive. | Empirical + model projection |
+| **Tiny causal Transformer** | 90,030 parameters; 3 training seeds; 160 verified tasks per seed | Macro-plan exploration beats matched-budget temperature sampling; verified rare routes consolidate into default pass@1, with partial forgetting and failed entropy gating. | Synthetic mechanism pilot |
 
 ### MRDS-R: rare opportunity does not make rotation automatically useful
 
@@ -197,11 +199,11 @@ The evidence rules out or narrows specific claims:
 - good spherical coverage does not guarantee stable gradient reconstruction;
 - one-shot negative mean does not prove low hit probability is useless when losses are capped or successes are reusable.
 
-It does **not** show that all exploration is useless, nor does it validate a Transformer method. The tested benchmarks are synthetic mechanism benchmarks, not production evidence.
+It does **not** show that all exploration is useless. The Transformer result is a synthetic mechanism pilot, not natural-language validation or production evidence.
 
 ## Implications for Transformer inference
 
-> **Design hypothesis motivated by the framework, not an experimentally validated Transformer architecture.**
+> **A synthetic mechanism pilot now supports parts of this inference chain, but it is not a natural-language Transformer validation.**
 
 Transformer inference provides a natural implementation of budgeted tail exploration:
 
@@ -223,6 +225,24 @@ The exploration unit should be a macro plan or tool route, not merely a higher t
 
 Primary endpoints should include verified pass@1 at matched token budget, pass@k / at-least-one-hit probability, tokens to first verified success, P95 budget, and transfer after consolidation. See [`docs/transformer_hypothesis.md`](docs/transformer_hypothesis.md).
 
+### Tiny causal Transformer pilot
+
+![Tiny Transformer macro-plan exploration and consolidation](results/transformer_tail/transformer_tail_summary.png)
+
+The model learns four arithmetic skills in an explicit plan context while its default policy is strongly biased toward plan 0. Test input pairs are held out from training.
+
+| Policy | Generated tokens | Verified success before consolidation |
+|---|---:|---:|
+| Greedy default | 2 | 23.1% |
+| Temperature best-of-4 | 8 | 40.2% |
+| Temperature best-of-16 | 32 | 71.0% |
+| Structured four-plan exploration | 8 | **100.0%** |
+
+After verifier-filtered rare trajectories are used to fine-tune the default policy, greedy pass@1 rises from **23.1% to 86.0%**. Two caveats are part of the result:
+
+- forced-plan answer accuracy drops from **100.0% to 92.8%**, showing partial forgetting;
+- default-plan entropy is almost uncorrelated with correctness, so raw model confidence is not a valid adventure switch.
+
 ## Literature position
 
 This project does not claim to invent directional derivatives, trust-region DFO, multifidelity sampling, CVaR, best-of-N, tree search, STaR, or memory-based agents. It investigates their missing integration:
@@ -242,6 +262,7 @@ export PYTHONPATH=src
 
 python experiments/run_direction_geometry.py --reps 30 --probes 3000
 python experiments/run_tail_option.py --campaigns 50000
+python experiments/run_transformer_tail.py --seeds 3 --epochs 9
 python -m unittest discover -s tests -v
 ```
 
@@ -252,6 +273,7 @@ python -m pip install -r requirements.txt
 $env:PYTHONPATH = (Resolve-Path "src").Path
 python experiments/run_direction_geometry.py --reps 30 --probes 3000
 python experiments/run_tail_option.py --campaigns 50000
+python experiments/run_transformer_tail.py --seeds 3 --epochs 9
 python -m unittest discover -s tests -v
 ```
 
@@ -270,6 +292,7 @@ Canonical outputs are committed under `results/` and `studies/`. Reproduction co
 ├── src/rayfield/               geometry and tail-option utilities
 ├── experiments/                new mathematical mechanism experiments
 ├── results/                    committed outputs and figures
+│   └── transformer_tail/       tiny causal Transformer mechanism pilot
 ├── studies/
 │   ├── phase1_etmrds/          sealed refresh study
 │   └── mrds_r/                 terrain exploration pilot and validation

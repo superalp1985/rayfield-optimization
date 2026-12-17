@@ -1,0 +1,16 @@
+{
+  "seeds": 3,
+  "epochs_per_seed": 9,
+  "wall_seconds": 51.66930079460144,
+  "device": "cpu",
+  "model": {
+    "d_model": 64,
+    "nhead": 4,
+    "layers": 2,
+    "dim_feedforward": 128,
+    "vocab_size": 174,
+    "sequence_length": 8,
+    "parameters": 90030
+  },
+  "note": "Synthetic mechanism experiment: default training biases route 0; alternative arithmetic skills are learned in an explicit skill mode. This tests the controller/reuse hypothesis, not natural-language reasoning."
+}

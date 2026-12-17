@@ -14,6 +14,7 @@ dependencies = [
   "matplotlib>=3.9",
   "joblib>=1.4",
   "cma>=4.6",
+  "torch>=2.6",
 ]
 
 [tool.setuptools.packages.find]

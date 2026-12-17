@@ -28,9 +28,10 @@
   \]
   前者问“好路线是否被感知暴露出来”，后者问“暴露之后是否被正确选择与确认”。
 - **单次均值为负，不妨碍尾部有价值。** 在显式独立尝试模型中，多次尝试会提高“至少命中一次”的概率；路线复用可以让长期均值转正。复用曲线是**模型外推**，不是已完成长期部署的实测结果。
+- **Transformer 机制链在小型因果模型里跑通了。** 同样 8-token 预算下，结构化四路线探索的验证成功率为 **100%**，温度 best-of-4 为 **40.2%**，默认贪心为 **23.1%**；把验证过的稀有轨迹回灌后，默认贪心 pass@1 升到 **86.0%**，同时暴露出部分技能遗忘。
 
 > **状态：** 研究快照 `v0.1`  
-> 仓库包含数学笔记、已完成的负结果研究、两组新增机制实验，以及可证伪的 Transformer 假设。它**不**声称提出了新的 SOTA 优化器或已验证的 Transformer 架构。
+> 仓库包含数学笔记、已完成的负结果研究、两组新增机制实验，以及一个已完成的小型 Transformer 机制 pilot。Transformer 结果是合成任务上的机制证明，**不是**自然语言 LLM 架构验证，也不是新的 SOTA 优化器。
 
 ## 研究问题
 
@@ -160,6 +161,7 @@ U_{K,R}
 | **MRDS-R：旋转方向** | 100 张全新隐藏分叉地图；7,000 次闭环；24,000 条固定状态 | 真实机会确实稀少；旋转没有比固定方向覆盖更多真实改进，平均代价也输给局部跟踪。 | 实证／负结果 |
 | **方向框架** | \(d=2,5,10,20\)；随机、正负随机、正交正负 | 覆盖与条件数分离；困难设定下正交框架可把带噪梯度 MSE 降低多个数量级。 | 数学机制 |
 | **尾部期权与复用** | 经验单次收益＋独立尝试模拟 | 低命中率仍可形成可观的至少一次命中概率；复用可以让长期均值转正。 | 实证＋模型外推 |
+| **小型因果 Transformer** | 90,030 参数；3 个训练种子；每个种子 160 个验证任务 | 宏观路线探索优于同预算温度采样；验证过的稀有路线可内化进默认 pass@1，但出现部分遗忘，原始熵门控失败。 | 合成机制 pilot |
 
 ### MRDS-R：机会稀少，不代表旋转自动有用
 
@@ -197,11 +199,11 @@ U_{K,R}
 - 球面覆盖好，不等于梯度重建稳定；
 - 单次均值为负，不等于有硬损失上限和复用价值时低命中率探索没有意义。
 
-它也**没有**证明所有探索都无用，更没有验证某种 Transformer 方法。当前基准是合成机制实验，不是生产系统证据。
+它也**没有**证明所有探索都无用。Transformer 结果是合成机制 pilot，不是自然语言验证或生产系统证据。
 
 ## 对 Transformer 推理的含义
 
-> **由该框架启发的设计假设，不是已经验证的 Transformer 架构。**
+> **小型合成机制 pilot 已支持这条推理链的一部分，但它不是自然语言 Transformer 验证。**
 
 Transformer 推理为预算受限尾部探索提供了自然落点：
 
@@ -223,6 +225,24 @@ Transformer 推理为预算受限尾部探索提供了自然落点：
 
 主要指标应包括固定 token 预算下的验证 pass@1、pass@k／至少一次命中概率、首次验证成功所需 token、P95 预算，以及内化后的迁移提升。见 [`docs/transformer_hypothesis.md`](docs/transformer_hypothesis.md)。
 
+### 小型因果 Transformer pilot
+
+![小型 Transformer 宏观路线探索与内化](results/transformer_tail/transformer_tail_summary.png)
+
+模型在显式计划上下文中学会四种算术技能，但默认策略被强烈偏向路线 0；测试输入对与训练输入对不重叠。
+
+| 策略 | 生成 token 数 | 内化前验证成功率 |
+|---|---:|---:|
+| 默认贪心 | 2 | 23.1% |
+| 温度 best-of-4 | 8 | 40.2% |
+| 温度 best-of-16 | 32 | 71.0% |
+| 结构化四路线探索 | 8 | **100.0%** |
+
+用验证器筛出的稀有成功轨迹微调默认策略后，贪心 pass@1 从 **23.1% 升到 86.0%**。结果同时暴露两个边界：
+
+- 强制计划下的答案准确率从 **100.0% 降到 92.8%**，说明出现部分灾难性遗忘；
+- 默认计划熵与正确性几乎不相关，原始模型熵不能直接当作冒险开关。
+
 ## 文献定位
 
 本项目不声称发明方向导数、信赖域 DFO、多保真采样、CVaR、best-of-N、树搜索、STaR 或经验记忆智能体。它关注尚缺少的统一整合：
@@ -242,6 +262,7 @@ export PYTHONPATH=src
 
 python experiments/run_direction_geometry.py --reps 30 --probes 3000
 python experiments/run_tail_option.py --campaigns 50000
+python experiments/run_transformer_tail.py --seeds 3 --epochs 9
 python -m unittest discover -s tests -v
 ```
 
@@ -252,6 +273,7 @@ python -m pip install -r requirements.txt
 $env:PYTHONPATH = (Resolve-Path "src").Path
 python experiments/run_direction_geometry.py --reps 30 --probes 3000
 python experiments/run_tail_option.py --campaigns 50000
+python experiments/run_transformer_tail.py --seeds 3 --epochs 9
 python -m unittest discover -s tests -v
 ```
 
@@ -270,6 +292,7 @@ python -m unittest discover -s tests -v
 ├── src/rayfield/               方向几何与尾部期权工具
 ├── experiments/                新增数学机制实验
 ├── results/                    已提交输出与图片
+│   └── transformer_tail/       小型因果 Transformer 机制 pilot
 ├── studies/
 │   ├── phase1_etmrds/          刷新封存研究
 │   └── mrds_r/                 地形探索 pilot 与独立复核
