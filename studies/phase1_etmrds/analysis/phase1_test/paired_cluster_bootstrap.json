@@ -1,0 +1,67 @@
+{
+  "etmrds_surprise_vs_etmrds_periodic": {
+    "mean_improvement_baseline_minus_proposed": 0.01322952575273556,
+    "cluster_bootstrap_ci95": [
+      0.0057741052685077445,
+      0.022141605728616696
+    ],
+    "relative_improvement_over_baseline_mean": 0.11152702356773912,
+    "ci_excludes_zero_positive": true,
+    "instances_proposed_better": 53,
+    "instances_tied": 0,
+    "instances_baseline_better": 67,
+    "n_instances": 120
+  },
+  "etmrds_surprise_vs_etmrds_never": {
+    "mean_improvement_baseline_minus_proposed": 0.03150665141778296,
+    "cluster_bootstrap_ci95": [
+      0.018231892704117153,
+      0.04709759077603685
+    ],
+    "relative_improvement_over_baseline_mean": 0.2301455106195853,
+    "ci_excludes_zero_positive": true,
+    "instances_proposed_better": 70,
+    "instances_tied": 0,
+    "instances_baseline_better": 50,
+    "n_instances": 120
+  },
+  "etmrds_surprise_vs_etmrds_local": {
+    "mean_improvement_baseline_minus_proposed": 0.08119691039164127,
+    "cluster_bootstrap_ci95": [
+      0.043671570064824486,
+      0.12363631196396656
+    ],
+    "relative_improvement_over_baseline_mean": 0.43516429765959214,
+    "ci_excludes_zero_positive": true,
+    "instances_proposed_better": 37,
+    "instances_tied": 0,
+    "instances_baseline_better": 83,
+    "n_instances": 120
+  },
+  "etmrds_surprise_vs_cmaes": {
+    "mean_improvement_baseline_minus_proposed": -0.04216851985578861,
+    "cluster_bootstrap_ci95": [
+      -0.07016812581248298,
+      -0.014198046350123445
+    ],
+    "relative_improvement_over_baseline_mean": -0.6669737228368994,
+    "ci_excludes_zero_positive": false,
+    "instances_proposed_better": 34,
+    "instances_tied": 0,
+    "instances_baseline_better": 86,
+    "n_instances": 120
+  },
+  "etmrds_surprise_vs_cobyqa": {
+    "mean_improvement_baseline_minus_proposed": 0.05281088169718148,
+    "cluster_bootstrap_ci95": [
+      0.012166714103373529,
+      0.09821473921421055
+    ],
+    "relative_improvement_over_baseline_mean": 0.33381706517989734,
+    "ci_excludes_zero_positive": true,
+    "instances_proposed_better": 29,
+    "instances_tied": 0,
+    "instances_baseline_better": 91,
+    "n_instances": 120
+  }
+}

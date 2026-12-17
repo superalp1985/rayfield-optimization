@@ -1,0 +1,27 @@
+{
+  "reference_pair": "etmrds_surprise vs etmrds_periodic",
+  "mean_gain_vs_periodic": {
+    "mean_improvement_baseline_minus_proposed": 0.01322952575273556,
+    "cluster_bootstrap_ci95": [
+      0.0057741052685077445,
+      0.022141605728616696
+    ],
+    "relative_improvement_over_baseline_mean": 0.11152702356773912,
+    "ci_excludes_zero_positive": true,
+    "instances_proposed_better": 53,
+    "instances_tied": 0,
+    "instances_baseline_better": 67,
+    "n_instances": 120
+  },
+  "family_positive_count": 1,
+  "families_tested": 4,
+  "dimension_positive_count": 3,
+  "dimensions_tested": 3,
+  "pre_registered_family_requirement": "3 of 4 families positive",
+  "pre_registered_dimension_requirement": "2 of 3 dimensions positive",
+  "passed_family_requirement": false,
+  "passed_dimension_requirement": true,
+  "best_overall_mean_algorithm": "cmaes",
+  "etmrds_beats_best_external_on_mean": false,
+  "passed_gate_I_general_claim": false
+}

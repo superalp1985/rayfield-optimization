@@ -1,0 +1,38 @@
+{
+  "algorithms": [
+    "etmrds_surprise",
+    "etmrds_periodic",
+    "etmrds_never",
+    "etmrds_local",
+    "cobyqa",
+    "cmaes"
+  ],
+  "families": ["quadratic", "narrow_valley", "ackley", "rastrigin"],
+  "dims": [2, 5, 10],
+  "instances_per_cell": 10,
+  "instance_start": 200,
+  "reps": 20,
+  "budget": 500,
+  "target_tolerance": 0.01,
+  "et_config": {
+    "radii_full": [0.5, 1.0, 2.0],
+    "radii_near": [0.25, 0.5],
+    "radius_initial": 1.2,
+    "radius_min": 0.0001,
+    "radius_max": 2.0,
+    "radius_expand": 1.25,
+    "radius_shrink": 0.5,
+    "period": 4,
+    "residual_threshold": 0.35,
+    "consecutive_triggers": 1,
+    "minimum_refresh_interval": 1,
+    "rbf_points": 64,
+    "rbf_ridge": 0.000001,
+    "rbf_bandwidth_scale": 1.5,
+    "rbf_mean_points": 16
+  },
+  "baseline_config": {
+    "cobyqa": {"initial_tr_radius": 1.2},
+    "cmaes": {"sigma0": 0.6, "tolfun": 1e-12, "tolx": 1e-11}
+  }
+}

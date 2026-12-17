@@ -1,0 +1,45 @@
+{
+  "tasks": 1000,
+  "snapshot_rows": 24000,
+  "wall_seconds": 2.5411524000010104,
+  "families": [
+    "Y_hidden_fork"
+  ],
+  "maps_per_family": 100,
+  "map_start": 100,
+  "seeds": 10,
+  "positions": [
+    8,
+    24,
+    40,
+    56
+  ],
+  "policies": [
+    "fixed_repeat",
+    "fixed_dense",
+    "iid_angles",
+    "rotating_frame",
+    "coverage_first",
+    "local_extra"
+  ],
+  "nav_config": {
+    "q_budget": 232,
+    "h_budget": 74,
+    "risk_budget": 1,
+    "scan_time": 1,
+    "trial_steps": 3,
+    "commit_steps": 8,
+    "epsilon": 0.15,
+    "accept_margin": 0.05,
+    "turning_penalty": 0.05,
+    "periodic_positions": [
+      4,
+      19,
+      34,
+      49
+    ],
+    "cone_deg": 55.0
+  },
+  "n_jobs": 16,
+  "output": "outputs\\mrds_r\\results\\snapshot_y100_validation.csv"
+}

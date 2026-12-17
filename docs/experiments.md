@@ -1,0 +1,95 @@
+# Experiment Map
+
+## Study 1: Phase I refresh scheduling
+
+- Location: `studies/phase1_etmrds/`
+- Report: `studies/phase1_etmrds/REPORT.md`
+- Setting: static value-only optimization, four function families,
+  \(d\in\{2,5,10\}\), 500-query budget.
+- Sealed runs: 14,400.
+- Main result: event-triggered refresh had an 11.15% lower mean normalized gap
+  than periodic refresh on the test set, but only one of four families
+  improved; CMA-ES was substantially stronger overall. Direct moves found
+  from old cache were zero.
+
+Theoretical lesson: a model-residual trigger is not a general substitute for
+good candidate generation and conditioning.
+
+## Study 2: MRDS-R rotating-direction exploration
+
+- Location: `studies/mrds_r/`
+- Report: `studies/mrds_r/REPORT.md`
+- Setting: 2D layered black-box terrain, local tracking by default, periodic
+  rotating/fixed/random/coverage probes on hidden forks.
+- Independent validation: 100 fresh hidden-fork maps, 10 seeds, 7,000
+  closed-loop runs and 24,000 frozen-state rows.
+- Main result: true opportunities were sparse (roughly 3.6%–4.8% of frozen
+  states), but rotating directions did not cover more true improvements than
+  fixed-direction controls. Closed-loop rotating exploration also lost to
+  local tracking in average total and path cost.
+
+Theoretical lesson: angular rotation is not the same as useful representation.
+The decomposition in `theory.md` separates exposed-candidate quality from
+selection/verification quality.
+
+## Study 3: Directional frame geometry and conditioning
+
+- Code: `experiments/run_direction_geometry.py`
+- Results: `results/direction_geometry/`
+- Dimensions: \(d=2,5,10,20\).
+- Direction types: Gaussian random, random antipodal, orthogonal antipodal.
+- Replications: 30; 3,000 random sphere probes per direction set.
+
+Measurements:
+
+- eigenvalues and condition number of \(S_D=\sum_i d_i d_i^\top\);
+- noisy gradient-estimator MSE \(\sigma^2\operatorname{tr}(S_D^{-1})\);
+- Monte Carlo projective covering radius.
+
+Key numbers:
+
+- At \(d=20,N=40\), Gaussian random frames had median condition number about
+  19.0 and mean gradient MSE about 20.08.
+- Orthogonal antipodal frames at the same count had condition number 1 and MSE
+  \(d/2=10\).
+- At \(N=d\), Gaussian frames were formally full rank but had median
+  condition number about \(2.83\times10^3\) and mean gradient MSE about
+  \(2.52\times10^5\) for \(d=20\).
+- Random and orthogonal designs had similar broad covering radii, showing that
+  shell coverage and gradient conditioning are different properties.
+
+This is the cleanest new quantitative support for the mathematical core.
+
+## Study 4: Rare-hit and reusable option value
+
+- Code: `experiments/run_tail_option.py`
+- Input: Study 2 independent 100-map closed-loop results.
+- Results: `results/tail_option/`
+
+One-shot empirical tail:
+
+- fixed dense: 42/1,000 runs had total-gain improvement at least 5;
+- rotating: 33/1,000;
+- fixed repeat: 41/1,000;
+- rotating's mean one-shot gain was still negative (about -5.65 total units).
+
+The script then extrapolates an explicit independent-attempt model:
+
+- hit probability \(1-(1-p)^K\);
+- utility with a route reuse multiplier \(R\);
+- hard tail quantiles and probability of positive campaign utility.
+
+For illustration, with four attempts from the empirical rotating-gain
+distribution, mean utility becomes positive only around a reuse multiplier of
+roughly 11–12; the lower 5% tail remains about -41. These are model-based
+hypotheses, not direct repeated-use observations. They show exactly why
+one-shot negative mean and “one success is enough after reuse” can coexist.
+
+## What remains to test
+
+1. Two-stage route confirmation over a long enough horizon.
+2. Corridor/fold-line route representation rather than independent rays.
+3. True repeated-use experiments with retained route knowledge.
+4. Hard loss-budget gating by remaining time, query budget, and recovery cost.
+5. Transformer reasoning: budget-gated macro-plan exploration followed by
+   verifier-based commitment and distillation/reuse.

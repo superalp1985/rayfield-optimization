@@ -1,0 +1,43 @@
+{
+  "phase": "y100_validation",
+  "tasks": 7000,
+  "wall_seconds": 4.560638900002232,
+  "families": [
+    "Y_hidden_fork"
+  ],
+  "maps_per_family": 100,
+  "map_start": 100,
+  "seeds": 10,
+  "policies": [
+    "local_only",
+    "fixed_repeat",
+    "fixed_dense",
+    "iid_angles",
+    "rotating_frame",
+    "coverage_first",
+    "local_extra"
+  ],
+  "nav_config": {
+    "q_budget": 232,
+    "h_budget": 74,
+    "risk_budget": 1,
+    "scan_time": 1,
+    "trial_steps": 3,
+    "commit_steps": 8,
+    "epsilon": 0.15,
+    "accept_margin": 0.05,
+    "turning_penalty": 0.05,
+    "periodic_positions": [
+      4,
+      19,
+      34,
+      49
+    ],
+    "cone_deg": 55.0
+  },
+  "python": "3.14.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 24,
+  "n_jobs": 16,
+  "output": "outputs\\mrds_r\\results\\y100_validation.csv"
+}

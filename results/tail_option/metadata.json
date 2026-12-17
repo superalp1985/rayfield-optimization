@@ -1,0 +1,30 @@
+{
+  "input": "C:\\Users\\\u738b\u79c9\u94a6\\Documents\\Codex\\2026-12-17\\wo\\outputs\\rayfield-optimization\\studies\\mrds_r\\results\\y100_validation.csv",
+  "policies": [
+    "fixed_repeat",
+    "fixed_dense",
+    "iid_angles",
+    "rotating_frame",
+    "coverage_first",
+    "local_extra"
+  ],
+  "n_runs_per_policy": {
+    "fixed_repeat": 1000,
+    "fixed_dense": 1000,
+    "iid_angles": 1000,
+    "rotating_frame": 1000,
+    "coverage_first": 1000,
+    "local_extra": 1000
+  },
+  "thresholds": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    10.0
+  ],
+  "campaigns": 50000,
+  "seed": 20261219,
+  "important_note": "Hit-probability and reuse curves are model-based extrapolations from an empirical one-attempt gain distribution. They assume independent draws from that distribution and are hypotheses, not direct observations."
+}

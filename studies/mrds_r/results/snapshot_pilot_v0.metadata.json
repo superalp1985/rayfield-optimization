@@ -1,0 +1,48 @@
+{
+  "tasks": 240,
+  "snapshot_rows": 5760,
+  "wall_seconds": 1.310258800003794,
+  "families": [
+    "S_single",
+    "Y_hidden_fork",
+    "D_deceptive",
+    "R_random"
+  ],
+  "maps_per_family": 12,
+  "map_start": 0,
+  "seeds": 5,
+  "positions": [
+    8,
+    24,
+    40,
+    56
+  ],
+  "policies": [
+    "fixed_repeat",
+    "fixed_dense",
+    "iid_angles",
+    "rotating_frame",
+    "coverage_first",
+    "local_extra"
+  ],
+  "nav_config": {
+    "q_budget": 232,
+    "h_budget": 74,
+    "risk_budget": 1,
+    "scan_time": 1,
+    "trial_steps": 3,
+    "commit_steps": 8,
+    "epsilon": 0.15,
+    "accept_margin": 0.05,
+    "turning_penalty": 0.05,
+    "periodic_positions": [
+      4,
+      19,
+      34,
+      49
+    ],
+    "cone_deg": 55.0
+  },
+  "n_jobs": 16,
+  "output": "outputs\\mrds_r\\results\\snapshot_pilot_v0.csv"
+}
