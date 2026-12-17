@@ -1,87 +1,119 @@
-# rayfield-optimization
+# Rayfield Optimization
 
-**Multiscale directional sensing, surrogate optimization, and budgeted tail exploration: mathematical foundations, negative results, and reproducible experiments.**
+**English** | [简体中文](README.zh-CN.md)
 
-中文定位：**多尺度方向感知、代理优化与预算受限尾部探索**。仓库研究有限方向射线能看见什么、能稳定重建什么、在固定查询预算下应怎样分配近远场信息，以及稀有成功如何通过可控损失和路线复用来形成长期价值。
+### Multiscale directional sensing, surrogate optimization, and budgeted tail exploration
 
-“一般模式／冒险模式”是应用层解释，不是理论核心。核心是五块数学的组合：
+Mathematical foundations, negative results, and reproducible experiments on how directional geometry, sensing scales, and verification budgets shape optimization under limited information.
 
-1. 方向集 \(D\subset S^{d-1}\) 的球面覆盖与盲区；
-2. 方向框架对梯度、曲率等方向喷流的可辨识性与条件数；
-3. 有限预算下近场精细、远场粗采样的多尺度逼近；
-4. 路线代理优化的 oracle gap 分解；
-5. 低命中率、负单次均值下的尾部期权、硬损失预算与复用价值。
+![Rayfield overview: directional geometry, multiscale sensing, and route exploration](assets/images/hero.png)
 
-## Current status
+*From finite ray geometry to multiscale information and the reuse of rare, successful routes.*
 
-This repository is a research snapshot at **v0.1**, containing theory notes,
-literature maps, two completed negative studies, and two new mathematical
-mechanism experiments.
+```text
+THEORY  →  DIRECTIONAL FRAMES  →  MULTISCALE SENSING  →  ORACLE GAP  →  TAIL OPTION VALUE
+```
 
-已完成：
+## Key findings
 
-- **Phase I refresh study**：14,400 次封存运行，否定残差刷新作为通用局部优化核心。
-- **MRDS-R exploration study**：100 张全新隐藏分叉地图、7,000 次闭环运行和 24,000 条固定状态记录，否定“旋转刚性方向架比固定方向显著发现更多真实路线”。
-- **Directional frame experiment**：量化方向数、条件数、带噪梯度估计 MSE 与球面覆盖半径之间的分离。
-- **Tail-option experiment**：从闭环稀有收益分布出发，分析第 \(K\) 次尝试至少命中一次的概率和路线复用后的盈亏转折。
+- **Geometry matters, but coverage is not conditioning.** At \(d=20,N=40\), a Gaussian random direction frame had median condition number **19.0** and noisy-gradient MSE **20.08**; an orthogonal antipodal frame with the same count had condition number **1** and MSE **10.00**.
+- **More adaptation is not automatically better.** Across 100 fresh hidden-fork maps, rotating directional frames covered **4.325%** of true improvement candidates versus **4.75%** for fixed-direction controls; the paired difference was negative.
+- **An oracle gap has two different sources.**  
+  \[
+  \underbrace{G_{\mathrm{oracle}}}_{\text{total gap}}
+  =
+  \underbrace{G_{\mathrm{repr}}}_{\text{coverage / representation}}
+  +
+  \underbrace{G_{\mathrm{select}}}_{\text{selection / verification}}.
+  \]
+  The first asks whether a good route was exposed; the second asks whether it was selected and validated.
+- **Negative one-shot mean can coexist with tail value.** Under an explicit independent-attempt model, repeated tries raise the probability of at least one hit; route reuse can eventually move the mean above zero. These reuse curves are **model projections**, not observed long-run deployments.
 
-尚未进入确认性实验：
+> **Status:** research snapshot `v0.1`  
+> The repository contains mathematical notes, completed negative studies, two new mechanism experiments, and falsifiable Transformer hypotheses. It does **not** claim a new state-of-the-art optimizer or a validated Transformer architecture.
 
-- 路线走廊表示与两阶段长时域确认；
-- 余量、硬风险预算与真实回退下的机会门控；
-- 真正保留知识的跨任务复用实验；
-- Transformer 双模式推理与成功轨迹蒸馏。
+## Research questions
 
-## Main findings
+What can a finite set of directional rays see, and which directional derivatives can be reconstructed stably? How should a fixed query budget be divided between fine local samples and coarse far-field samples? When exploration has a low hit rate and negative one-shot mean, under what loss budget or reuse horizon can it still be valuable?
 
-### 1. Refresh is not the primary bottleneck
+The project studies five connected mathematical objects:
 
-在静态、仅函数值、500 次查询的 Phase I 中：
+| <img src="assets/images/icon_geometry.png" width="58" alt="Directional geometry icon"> | <img src="assets/images/icon_multiscale.png" width="58" alt="Multiscale sensing icon"> | <img src="assets/images/icon_exploration.png" width="58" alt="Route exploration icon"> | <img src="assets/images/icon_verification.png" width="58" alt="Verification icon"> | <img src="assets/images/icon_reuse.png" width="58" alt="Reuse icon"> |
+|:---:|:---:|:---:|:---:|:---:|
+| **Directional geometry** | **Multiscale sensing** | **Route exploration** | **Verification** | **Reuse** |
+| Spherical coverage and blind spots | Near-field resolution versus far-field reach | Which macro routes become exposed | Which exposed candidate is truly better | When one discovery repays its search cost |
 
-| Algorithm | Mean normalized gap |
-|---|---:|
-| CMA-ES | **0.0632** |
-| Event-triggered refresh | 0.1054 |
-| Periodic refresh | 0.1186 |
-| No refresh | 0.1369 |
-| COBYQA | 0.1582 |
-| Matched local search | 0.1866 |
+“Default mode / adventure mode” is an application-level interpretation, not the mathematical foundation.
 
-事件刷新对周期刷新的均值有所改善，但优势只集中在 1/4 函数族；旧缓存直接产生移动的次数为 0。详情见 [`studies/phase1_etmrds/REPORT.md`](studies/phase1_etmrds/REPORT.md)。
+## Mathematical foundations
 
-### 2. Rare opportunities exist, but rotation is not the missing ingredient
+At a state \(w\in\mathbb R^d\), a finite ray bundle is
 
-在 100 张全新隐藏分叉地图上，固定状态的真实改进机会率约为 3.6%–4.8%：
+\[
+\gamma_i(s)=w+s d_i,\qquad d_i\in S^{d-1},\quad i=1,\ldots,N.
+\]
 
-- 固定方向加密/重复的真实覆盖约 4.75%；
-- 旋转方向架约 4.325%；
-- 配对差为负，95% 区间排除零。
+### 1. Directional frames
 
-闭环里旋转探索的平均总代价约 66.52，而纯局部跟踪为 60.87。详情见 [`studies/mrds_r/REPORT.md`](studies/mrds_r/REPORT.md)。
+For noisy directional derivatives \(y_i=d_i^\top g+\varepsilon_i\) with \(\mathbb E[\varepsilon\varepsilon^\top]=\sigma^2I\), define
 
-### 3. Coverage and gradient conditioning are different
+\[
+S_D=\sum_{i=1}^N d_i d_i^\top,
+\qquad
+\widehat g=S_D^{+}\sum_{i=1}^N y_i d_i.
+\]
 
-新增方向框架实验显示：
+When \(S_D\) is full rank,
 
-- \(d=20,N=40\) 的高斯随机方向：中位框架条件数约 19.0，带噪梯度 MSE 约 20.08；
-- 同为 40 个方向的正交正负框架：条件数 1，MSE \(d/2=10\)；
-- 某些随机方向集的球面覆盖半径可以接近结构化方案，但梯度估计风险仍高得多。
+\[
+\mathbb E\|\widehat g-g\|_2^2=\sigma^2\operatorname{tr}(S_D^{-1}).
+\]
 
-这把“方向够不够均匀”和“方向框架是否稳定”拆成了两个可计算量。
+An orthogonal antipodal frame with \(N=2d\) gives \(S_D=2I\) and MSE \(\sigma^2d/2\). A Gaussian random frame can be full rank while remaining badly conditioned. We therefore report the pair
 
-### 4. Negative one-shot mean can coexist with a valuable tail option
+\[
+\bigl(\rho(D),\ \operatorname{tr}(S_D^{-1})\bigr),
+\]
 
-MRDS-R 独立闭环中：
+where the projective covering radius is
 
-- 旋转探索有 33/1,000 次把总代价改善至少 5；
-- 命中时平均总收益约 11.36；
-- 但单次平均收益仍为负。
+\[
+\rho(D)=\max_{\|u\|=1}\min_i\arccos|u^\top d_i|.
+\]
 
-在显式独立尝试模型下，多次尝试可提高“至少命中一次”的概率。若一次发现的新路线可重复使用 \(R\) 次，示例中部署 4 次尝试的旋转策略需约 \(R\approx 11\text{–}12\) 才使均值转正，但 5% 尾部仍为负。复用曲线是模型外推，不是已观测的长期结果。
+Good spherical coverage does not imply a stable gradient estimator.
 
-## Mathematical decomposition
+![Gradient MSE of random versus orthogonal directional frames](results/direction_geometry/gradient_mse.png)
 
-设 \(\Pi_D\) 是感知结果实际暴露的候选路线集，\(\pi_D^\star\) 是其真实最优候选，\(\widehat\pi\) 是算法最终选择，\(\pi^\star\) 是全信息 oracle：
+*Empirical Study 3. Directional-frame estimation risk under unit derivative noise. Full setting, scaling, and raw data are in [`results/direction_geometry`](results/direction_geometry).*
+
+### 2. Multiscale budget
+
+For total query budget \(Q\),
+
+\[
+Q=\sum_i K_{\mathrm{near}}(i)
++\sum_e\sum_i K_{\mathrm{far}}(i,e)
++Q_{\mathrm{verify}}.
+\]
+
+Near samples improve local interpolation accuracy; far samples increase coverage but grow coarser with radius and angular gap. The general program is to choose
+
+\[
+\min_{D,\{s_j\},\{q_j\}}
+\mathbb E_f\!\left[
+\mathrm{ApproxError}(f;D,\{s_j\})
++\lambda\,\mathrm{OracleGap}(f;D,\{s_j\})
+\right]
+\quad\text{s.t.}\quad
+\mathrm{Cost}\le Q.
+\]
+
+Near-real-time / far-cached perception is one candidate solution class, not an assumed optimum.
+
+### 3. Oracle-gap decomposition
+
+Let \(\Pi_D\) be the route candidates exposed by sensing \(D\), \(\pi_D^\star\) the true best exposed candidate, \(\widehat\pi\) the reported route, and \(\pi^\star\) the full-information oracle:
 
 \[
 \underbrace{J(\widehat\pi)-J(\pi^\star)}_{\text{total oracle gap}}
@@ -90,134 +122,171 @@ MRDS-R 独立闭环中：
 +\underbrace{J(\widehat\pi)-J(\pi_D^\star)}_{\text{selection / verification gap}}.
 \]
 
-这个恒等式是实验主线的核心：先判断机会是否被看见，再判断看见后是否被正确选择和兑现。
+This identity separates two failures that otherwise look identical in a mean score.
 
-另一条核心关系是稀有命中的期权价值：
+### 4. Rare-hit option value
+
+Let \(X=J_0-J_{\mathrm{attempt}}\) be the gain relative to continuing the default route, and call \(X\ge\delta\) a hit. Under independent attempts,
 
 \[
 P_{\mathrm{hit}}(K)=1-(1-p)^K,
 \qquad
-U_{K,R}=\sum_{t=1}^{K}X_t+(R-1)\max_t(X_t^{\mathrm{route}})_+.
+K_\eta=\left\lceil\frac{\log(1-\eta)}{\log(1-p)}\right\rceil.
 \]
 
-前者决定需要多少次低成本尝试，后者决定一次发现需要复用多久才能覆盖累计失败成本。
+The one-shot mean can be negative while hit probability is valuable under a hard loss cap. If a discovered route can be reused for \(R\) uses,
 
-完整理论：[`docs/theory.md`](docs/theory.md)。
+\[
+U_{K,R}
+=\sum_{t=1}^{K}X_t
++(R-1)\max_t\bigl(X_t^{\mathrm{route}}\bigr)_+.
+\]
+
+The reuse horizon required for break-even becomes a primary empirical quantity.
+
+![Model projection of campaign utility under route reuse](results/tail_option/reuse_value.png)
+
+*Study 4, **model projection** from empirical one-shot gain distributions. It assumes independent draws and has not been directly validated in a repeated-use deployment.*
+
+Full derivations, propositions, and open problems: [`docs/theory.md`](docs/theory.md).
+
+## Experimental evidence
+
+The repository deliberately keeps positive mechanisms, negative results, and model projections separate.
+
+| Study | Scale | Main result | Evidence type |
+|---|---|---|---|
+| **Phase I — refresh scheduling** | 14,400 sealed runs; four function families; \(d=2,5,10\) | Event-triggered refresh had a tail/mean signal over periodic refresh, but only 1/4 families improved and CMA-ES was stronger overall. | Empirical / negative |
+| **MRDS-R — rotating directions** | 100 fresh hidden-fork maps; 7,000 closed-loop runs; 24,000 frozen-state rows | True opportunities were sparse, but rotating frames did not cover more true improvements than fixed frames and lost to local tracking in average cost. | Empirical / negative |
+| **Directional frames** | \(d=2,5,10,20\); random, antipodal, orthogonal frames | Coverage and conditioning separate; orthogonal frames reduce noisy-gradient MSE by orders of magnitude in hard settings. | Mathematical mechanism |
+| **Tail option and reuse** | Empirical one-shot gains plus independent-attempt simulation | Low hit rate can yield a meaningful at-least-one-hit probability; reuse can move the long-run mean positive. | Empirical + model projection |
+
+### MRDS-R: rare opportunity does not make rotation automatically useful
+
+![Frozen-state true improvement coverage across exploration policies](studies/mrds_r/analysis/snapshot_discovery.png)
+
+On the independent 100-map frozen-state experiment, fixed-direction controls covered **4.75%** true improvement candidates; rotating directions covered **4.325%**, a paired difference of **−0.425 percentage points** with a 95% cluster-bootstrap interval of **[−0.825, −0.100]**.
+
+The closed-loop picture is also honest: local tracking averaged **60.87** total cost, while rotating exploration averaged **66.52**. The result rejects the tested rotating-frame mechanism—not exploration in general.
+
+### Phase I: refresh is not the universal optimization core
+
+| Method | Mean normalized gap |
+|---|---:|
+| CMA-ES | **0.0632** |
+| Event-triggered refresh | 0.1054 |
+| Periodic refresh | 0.1186 |
+| No refresh | 0.1369 |
+| COBYQA | 0.1582 |
+| Matched local search | 0.1866 |
+
+Old far-field cache entries produced **zero** direct moves. The tested trigger may have value as a narrow scheduling heuristic, but it is not a general replacement for better candidate generation.
+
+Detailed reports:
+
+- [`studies/phase1_etmrds/REPORT.md`](studies/phase1_etmrds/REPORT.md)
+- [`studies/mrds_r/REPORT.md`](studies/mrds_r/REPORT.md)
+- [`docs/experiments.md`](docs/experiments.md)
+
+## Negative results and boundaries
+
+The evidence rules out or narrows specific claims:
+
+- residual refresh is not a general local-optimization advantage;
+- rotating a rigid ray frame does not by itself improve coverage or expected closed-loop cost in the tested terrain family;
+- good spherical coverage does not guarantee stable gradient reconstruction;
+- one-shot negative mean does not prove low hit probability is useless when losses are capped or successes are reusable.
+
+It does **not** show that all exploration is useless, nor does it validate a Transformer method. The tested benchmarks are synthetic mechanism benchmarks, not production evidence.
+
+## Implications for Transformer inference
+
+> **Design hypothesis motivated by the framework, not an experimentally validated Transformer architecture.**
+
+Transformer inference provides a natural implementation of budgeted tail exploration:
+
+```text
+default exploitation
+        ↓
+uncertainty + recoverable token/tool slack
+        ↓
+explore a few distinct macro reasoning plans
+        ↓
+verifier-based selection or rollback
+        ↓
+retain / distill the rare verified success
+        ↓
+improve future default-mode success
+```
+
+The exploration unit should be a macro plan or tool route, not merely a higher token temperature. Existing baselines—temperature sampling, self-consistency, best-of-N, tree search, process reward models, STaR, and experience reuse—are mandatory comparisons.
+
+Primary endpoints should include verified pass@1 at matched token budget, pass@k / at-least-one-hit probability, tokens to first verified success, P95 budget, and transfer after consolidation. See [`docs/transformer_hypothesis.md`](docs/transformer_hypothesis.md).
 
 ## Literature position
 
-本仓库不声称发明方向导数、信赖域、CVaR、best-of-N 或自训练。相关先例覆盖：
+This project does not claim to invent directional derivatives, trust-region DFO, multifidelity sampling, CVaR, best-of-N, tree search, STaR, or memory-based agents. It investigates their missing integration:
 
-- directional derivatives and derivative-free optimization;
-- multifidelity sampling and spherical covering;
-- adaptive trust regions and change detection;
-- CVaR / chance-constrained tail objectives;
-- self-consistency, tree search, repeated sampling, verifiers;
-- STaR, Reflexion, Voyager, Agent Workflow Memory and other trajectory-reuse methods.
+1. directional frame and spherical-covering geometry;
+2. multiscale query allocation;
+3. a measurable route oracle-gap decomposition;
+4. rare-hit option value with hard loss budgets and reuse.
 
-潜在贡献是一个统一分析：**方向框架几何 → 多尺度预算 → 路线 oracle gap → 稀有命中与复用价值**。完整文献地图与证据空白见 [`docs/literature.md`](docs/literature.md)。
+The targeted literature map covers derivative-free optimization, adaptive sampling, multifidelity methods, tail risk, test-time compute, verifiers, self-training, and reusable agent experience: [`docs/literature.md`](docs/literature.md).
 
-## Experiments
+## Reproduce
 
-### New mathematical experiments
+```bash
+python -m pip install -r requirements.txt
+export PYTHONPATH=src
 
-```powershell
 python experiments/run_direction_geometry.py --reps 30 --probes 3000
 python experiments/run_tail_option.py --campaigns 50000
+python -m unittest discover -s tests -v
 ```
 
-输出：
-
-- `results/direction_geometry/`
-- `results/tail_option/`
-
-### Reproduce legacy studies
-
-Phase I:
+Windows PowerShell equivalent:
 
 ```powershell
-$env:PYTHONPATH = (Resolve-Path "studies/phase1_etmrds/src").Path
-python -m etmrds.runner `
-  --phase phase1_sealed_test `
-  --config studies/phase1_etmrds/configs/phase1_test.json `
-  --output work/phase1_sealed_test.csv --n-jobs 16
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = (Resolve-Path "src").Path
+python experiments/run_direction_geometry.py --reps 30 --probes 3000
+python experiments/run_tail_option.py --campaigns 50000
+python -m unittest discover -s tests -v
 ```
 
-MRDS-R:
+Canonical outputs are committed under `results/` and `studies/`. Reproduction commands for the legacy Phase I and MRDS-R studies are in [`experiments/README.md`](experiments/README.md) and the study READMEs.
 
-```powershell
-$env:PYTHONPATH = (Resolve-Path "studies/mrds_r/src").Path
-python -m mrds_r.runner `
-  --phase y100_validation `
-  --config studies/mrds_r/configs/pilot_v0.json `
-  --output work/y100_validation.csv `
-  --families Y_hidden_fork --maps 100 --map-start 100 --seeds 10 --n-jobs 16
-```
-
-Canonical raw outputs and reports are included under `studies/`.
-
-## Repository layout
+## Repository map
 
 ```text
-rayfield-optimization/
-  README.md
-  docs/
-    theory.md                   definitions, propositions, open problems
-    literature.md               targeted literature map
-    experiments.md              study summaries and new quantitative results
-    transformer_hypothesis.md   falsifiable application hypotheses
-  src/rayfield/
-    geometry.py                 frames, conditioning, covering
-    tail.py                     rare-hit and gain-tail statistics
-  experiments/
-    run_direction_geometry.py
-    run_tail_option.py
-  results/
-    direction_geometry/
-    tail_option/
-  studies/
-    phase1_etmrds/              code, configs, reports, sealed results
-    mrds_r/                     terrain pilot, validation and reports
-  tests/
+.
+├── assets/images/              generated hero and five conceptual icons
+├── docs/
+│   ├── theory.md               definitions, propositions, open problems
+│   ├── literature.md           targeted literature map
+│   ├── experiments.md          study summaries and new results
+│   └── transformer_hypothesis.md
+├── src/rayfield/               geometry and tail-option utilities
+├── experiments/                new mathematical mechanism experiments
+├── results/                    committed outputs and figures
+├── studies/
+│   ├── phase1_etmrds/          sealed refresh study
+│   └── mrds_r/                 terrain exploration pilot and validation
+└── tests/
 ```
 
-## Transformer implication
+## Citation
 
-Transformer is a high-value application domain because autoregressive reasoning
-has explicit routes, verifiable outcomes in many settings, cheap state rollback,
-and a consolidation path:
+Until a paper is available, cite the repository:
 
-\[
-\text{rare verified success}
-\longrightarrow
-\text{retrieved skill / trajectory}
-\longrightarrow
-\text{default policy improvement}.
-\]
+```bibtex
+@misc{rayfield_optimization_2026,
+  title  = {Rayfield Optimization: Multiscale Directional Sensing, Surrogate Optimization, and Budgeted Tail Exploration},
+  year   = {2026},
+  note   = {Research repository, v0.1},
+  url    = {https://github.com/superalp1985/rayfield-optimization}
+}
+```
 
-This turns a one-shot lucky discovery into reusable capital. Test-time
-best-of-N, self-consistency and tree search are mandatory baselines; a
-Transformer claim is only meaningful if it improves verified hit probability
-per budget or consolidation into default-mode pass@1.
-
-See [`docs/transformer_hypothesis.md`](docs/transformer_hypothesis.md).
-
-## Interpretation boundaries
-
-- The negative studies reject specific mechanisms under specific budgets and
-  benchmarks; they do not prove exploration is useless everywhere.
-- The reuse and multi-attempt curves are explicit model-based extrapolations
-  from one-shot gain distributions and assume independent empirical draws.
-- Synthetic terrain is a mechanism benchmark, not evidence of real-world robot
-  or production optimization performance.
-- Transformer hypotheses have not yet been tested in this repository.
-
-## Next falsifiable steps
-
-1. **Route corridor representation + two-stage confirmation** with matched
-   random-plan and fixed-direction controls.
-2. **Hard loss-budget gating** by remaining time, recovery cost and expected
-   value of exploration.
-3. **True repeated-use benchmark** retaining discovered routes across episodes.
-4. **Transformer macro-plan exploration** with a verifier, matched best-of-N,
-   and consolidation into default decoding.
+For the research narrative in Chinese, see [README.zh-CN.md](README.zh-CN.md).
