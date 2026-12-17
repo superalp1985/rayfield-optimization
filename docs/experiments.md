@@ -129,3 +129,17 @@ result.
   more endpoints or more data per endpoint; 0/6 seeds favored the path policy.
 
 Gate failed; the planned full multi-task experiment was not launched.
+
+## Study 7: Verification allocation and audit-first rigor ladder
+
+- Code: `experiments/cprs/run_verify_pilot.py`, `experiments/cprs/fashion_core.py`
+- Report: `docs/verify_allocation_pilot_report.md`
+- Fresh task: FashionMNIST-Spurious; six seeds × three difficulties.
+- Planned successive halving failed: -24.4% anytime AUC and 0/6 winning seeds.
+- Positive engineering result: search-ranked top-4 full verification used 384
+  candidate–image evaluations and matched exhaustive 64-candidate verification
+  (6,144 evaluations, 16× more compute).
+
+This yields an **audit-first rigor ladder**: spend added verification budget on
+fully auditing a few top-ranked candidates rather than spreading noisy partial
+verification across many candidates.

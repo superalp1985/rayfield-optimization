@@ -21,8 +21,9 @@ THEORY  →  DIRECTIONAL FRAMES  →  MULTISCALE SENSING  →  ORACLE GAP  →  
 - **An oracle gap has two different sources.** It decomposes as $G_{\mathrm{oracle}}=G_{\mathrm{repr}}+G_{\mathrm{select}}$. The first term asks whether a good route was exposed; the second asks whether it was selected and validated.
 - **Negative one-shot mean can coexist with tail value.** Under an explicit independent-attempt model, repeated tries raise the probability of at least one hit; route reuse can eventually move the mean above zero. These reuse curves are **model projections**, not observed long-run deployments.
 - **The Transformer mechanism chain works in a tiny causal model.** At the same 8-token budget, structured four-plan exploration reached **100%** verified success versus **40.2%** for temperature best-of-4 and **23.1%** for greedy default. Consolidating verified rare trajectories raised greedy default pass@1 to **86.0%**, while exposing partial skill forgetting.
+- **An audit-first rigor ladder can replace expensive exhaustive selection.** On FashionMNIST-Spurious, fully verifying only the top **4** search-ranked candidates used **384** verification evaluations and matched exhaustive verification of 64 candidates with **6,144** evaluations—about **16× less** verification compute.
 
-> **Status:** research snapshot `v0.1`  
+> **Status:** research snapshot `v0.2`  
 > The repository contains mathematical notes, completed negative studies, two new mechanism experiments, and a completed tiny-Transformer mechanism pilot. The Transformer result is synthetic and is **not** a validated natural-language LLM architecture or a new state-of-the-art optimizer.
 
 ## Research questions
@@ -154,6 +155,7 @@ The repository deliberately keeps positive mechanisms, negative results, and mod
 | **Directional frames** | $d=2,5,10,20$; random, antipodal, orthogonal frames | Coverage and conditioning separate; orthogonal frames reduce noisy-gradient MSE by orders of magnitude in hard settings. | Mathematical mechanism |
 | **Tail option and reuse** | Empirical one-shot gains plus independent-attempt simulation | Low hit rate can yield a meaningful at-least-one-hit probability; reuse can move the long-run mean positive. | Empirical + model projection |
 | **Tiny causal Transformer** | 90,030 parameters; 3 training seeds; 160 verified tasks per seed | Macro-plan exploration beats matched-budget temperature sampling; verified rare routes consolidate into default pass@1, with partial forgetting and failed entropy gating. | Synthetic mechanism pilot |
+| **Audit-first verification ladder** | FashionMNIST-Spurious; 6 seeds × 3 difficulties; 64-candidate pool | Ranked top-4 full verification matches exhaustive 64-way selection at 1/16 verification budget; noisy successive halving loses. | Fresh-task engineering pilot |
 
 ### MRDS-R: rare opportunity does not make rotation automatically useful
 
@@ -175,6 +177,24 @@ The closed-loop picture is also honest: local tracking averaged **60.87** total 
 | Matched local search | 0.1866 |
 
 Old far-field cache entries produced **zero** direct moves. The tested trigger may have value as a narrow scheduling heuristic, but it is not a general replacement for better candidate generation.
+
+### Audit-first rigor ladder
+
+![Verification budget ladder: top-K full audits versus partial screening](results/verify_allocation_pilot/verification_ladder_summary.png)
+
+On the fresh FashionMNIST-Spurious pilot, the planned nested successive-halving
+policy failed (-24.4% anytime AUC, 0/6 winning seeds). The stronger engineering
+pattern is different: preserve the search ranking and **fully audit the top few
+candidates**.
+
+- search top-1: verify OOD CE **0.4681**, test OOD CE **0.5001**;
+- ranked top-4 full verification: verify **0.4290**, test **0.4676**;
+- exhaustive 64-candidate verification: verify **0.4303**, test **0.4679**.
+
+Thus four complete audits matched the exhaustive 64-candidate reference using
+16× fewer verification evaluations. This gives a concrete user-facing rigor
+ladder: R0 no extra audit, R1 audit top 2–4, R2 audit top 8, R3 exhaustive or
+certified selection.
 
 Detailed reports:
 
