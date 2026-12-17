@@ -16,17 +16,9 @@ THEORY  →  DIRECTIONAL FRAMES  →  MULTISCALE SENSING  →  ORACLE GAP  →  
 
 ## Key findings
 
-- **Geometry matters, but coverage is not conditioning.** At \(d=20,N=40\), a Gaussian random direction frame had median condition number **19.0** and noisy-gradient MSE **20.08**; an orthogonal antipodal frame with the same count had condition number **1** and MSE **10.00**.
+- **Geometry matters, but coverage is not conditioning.** At $d=20,N=40$, a Gaussian random direction frame had median condition number **19.0** and noisy-gradient MSE **20.08**; an orthogonal antipodal frame with the same count had condition number **1** and MSE **10.00**.
 - **More adaptation is not automatically better.** Across 100 fresh hidden-fork maps, rotating directional frames covered **4.325%** of true improvement candidates versus **4.75%** for fixed-direction controls; the paired difference was negative.
-- **An oracle gap has two different sources.**  
-  \[
-  \underbrace{G_{\mathrm{oracle}}}_{\text{total gap}}
-  =
-  \underbrace{G_{\mathrm{repr}}}_{\text{coverage / representation}}
-  +
-  \underbrace{G_{\mathrm{select}}}_{\text{selection / verification}}.
-  \]
-  The first asks whether a good route was exposed; the second asks whether it was selected and validated.
+- **An oracle gap has two different sources.** It decomposes as $G_{\mathrm{oracle}}=G_{\mathrm{repr}}+G_{\mathrm{select}}$. The first term asks whether a good route was exposed; the second asks whether it was selected and validated.
 - **Negative one-shot mean can coexist with tail value.** Under an explicit independent-attempt model, repeated tries raise the probability of at least one hit; route reuse can eventually move the mean above zero. These reuse curves are **model projections**, not observed long-run deployments.
 - **The Transformer mechanism chain works in a tiny causal model.** At the same 8-token budget, structured four-plan exploration reached **100%** verified success versus **40.2%** for temperature best-of-4 and **23.1%** for greedy default. Consolidating verified rare trajectories raised greedy default pass@1 to **86.0%**, while exposing partial skill forgetting.
 
@@ -48,39 +40,39 @@ The project studies five connected mathematical objects:
 
 ## Mathematical foundations
 
-At a state \(w\in\mathbb R^d\), a finite ray bundle is
+At a state $w\in\mathbb R^d$, a finite ray bundle is
 
-\[
+$$
 \gamma_i(s)=w+s d_i,\qquad d_i\in S^{d-1},\quad i=1,\ldots,N.
-\]
+$$
 
 ### 1. Directional frames
 
-For noisy directional derivatives \(y_i=d_i^\top g+\varepsilon_i\) with \(\mathbb E[\varepsilon\varepsilon^\top]=\sigma^2I\), define
+For noisy directional derivatives $y_i=d_i^\top g+\varepsilon_i$ with $\mathbb E[\varepsilon\varepsilon^\top]=\sigma^2I$, define
 
-\[
+$$
 S_D=\sum_{i=1}^N d_i d_i^\top,
 \qquad
 \widehat g=S_D^{+}\sum_{i=1}^N y_i d_i.
-\]
+$$
 
-When \(S_D\) is full rank,
+When $S_D$ is full rank,
 
-\[
+$$
 \mathbb E\|\widehat g-g\|_2^2=\sigma^2\operatorname{tr}(S_D^{-1}).
-\]
+$$
 
-An orthogonal antipodal frame with \(N=2d\) gives \(S_D=2I\) and MSE \(\sigma^2d/2\). A Gaussian random frame can be full rank while remaining badly conditioned. We therefore report the pair
+An orthogonal antipodal frame with $N=2d$ gives $S_D=2I$ and MSE $\sigma^2d/2$. A Gaussian random frame can be full rank while remaining badly conditioned. We therefore report the pair
 
-\[
+$$
 \bigl(\rho(D),\ \operatorname{tr}(S_D^{-1})\bigr),
-\]
+$$
 
 where the projective covering radius is
 
-\[
+$$
 \rho(D)=\max_{\|u\|=1}\min_i\arccos|u^\top d_i|.
-\]
+$$
 
 Good spherical coverage does not imply a stable gradient estimator.
 
@@ -90,17 +82,17 @@ Good spherical coverage does not imply a stable gradient estimator.
 
 ### 2. Multiscale budget
 
-For total query budget \(Q\),
+For total query budget $Q$,
 
-\[
+$$
 Q=\sum_i K_{\mathrm{near}}(i)
 +\sum_e\sum_i K_{\mathrm{far}}(i,e)
 +Q_{\mathrm{verify}}.
-\]
+$$
 
 Near samples improve local interpolation accuracy; far samples increase coverage but grow coarser with radius and angular gap. The general program is to choose
 
-\[
+$$
 \min_{D,\{s_j\},\{q_j\}}
 \mathbb E_f\!\left[
 \mathrm{ApproxError}(f;D,\{s_j\})
@@ -108,40 +100,40 @@ Near samples improve local interpolation accuracy; far samples increase coverage
 \right]
 \quad\text{s.t.}\quad
 \mathrm{Cost}\le Q.
-\]
+$$
 
 Near-real-time / far-cached perception is one candidate solution class, not an assumed optimum.
 
 ### 3. Oracle-gap decomposition
 
-Let \(\Pi_D\) be the route candidates exposed by sensing \(D\), \(\pi_D^\star\) the true best exposed candidate, \(\widehat\pi\) the reported route, and \(\pi^\star\) the full-information oracle:
+Let $\Pi_D$ be the route candidates exposed by sensing $D$, $\pi_D^\star$ the true best exposed candidate, $\widehat\pi$ the reported route, and $\pi^\star$ the full-information oracle:
 
-\[
+$$
 \underbrace{J(\widehat\pi)-J(\pi^\star)}_{\text{total oracle gap}}
 =
 \underbrace{J(\pi_D^\star)-J(\pi^\star)}_{\text{coverage / representation gap}}
 +\underbrace{J(\widehat\pi)-J(\pi_D^\star)}_{\text{selection / verification gap}}.
-\]
+$$
 
 This identity separates two failures that otherwise look identical in a mean score.
 
 ### 4. Rare-hit option value
 
-Let \(X=J_0-J_{\mathrm{attempt}}\) be the gain relative to continuing the default route, and call \(X\ge\delta\) a hit. Under independent attempts,
+Let $X=J_0-J_{\mathrm{attempt}}$ be the gain relative to continuing the default route, and call $X\ge\delta$ a hit. Under independent attempts,
 
-\[
+$$
 P_{\mathrm{hit}}(K)=1-(1-p)^K,
 \qquad
 K_\eta=\left\lceil\frac{\log(1-\eta)}{\log(1-p)}\right\rceil.
-\]
+$$
 
-The one-shot mean can be negative while hit probability is valuable under a hard loss cap. If a discovered route can be reused for \(R\) uses,
+The one-shot mean can be negative while hit probability is valuable under a hard loss cap. If a discovered route can be reused for $R$ uses,
 
-\[
+$$
 U_{K,R}
 =\sum_{t=1}^{K}X_t
 +(R-1)\max_t\bigl(X_t^{\mathrm{route}}\bigr)_+.
-\]
+$$
 
 The reuse horizon required for break-even becomes a primary empirical quantity.
 
@@ -157,9 +149,9 @@ The repository deliberately keeps positive mechanisms, negative results, and mod
 
 | Study | Scale | Main result | Evidence type |
 |---|---|---|---|
-| **Phase I — refresh scheduling** | 14,400 sealed runs; four function families; \(d=2,5,10\) | Event-triggered refresh had a tail/mean signal over periodic refresh, but only 1/4 families improved and CMA-ES was stronger overall. | Empirical / negative |
+| **Phase I — refresh scheduling** | 14,400 sealed runs; four function families; $d=2,5,10$ | Event-triggered refresh had a tail/mean signal over periodic refresh, but only 1/4 families improved and CMA-ES was stronger overall. | Empirical / negative |
 | **MRDS-R — rotating directions** | 100 fresh hidden-fork maps; 7,000 closed-loop runs; 24,000 frozen-state rows | True opportunities were sparse, but rotating frames did not cover more true improvements than fixed frames and lost to local tracking in average cost. | Empirical / negative |
-| **Directional frames** | \(d=2,5,10,20\); random, antipodal, orthogonal frames | Coverage and conditioning separate; orthogonal frames reduce noisy-gradient MSE by orders of magnitude in hard settings. | Mathematical mechanism |
+| **Directional frames** | $d=2,5,10,20$; random, antipodal, orthogonal frames | Coverage and conditioning separate; orthogonal frames reduce noisy-gradient MSE by orders of magnitude in hard settings. | Mathematical mechanism |
 | **Tail option and reuse** | Empirical one-shot gains plus independent-attempt simulation | Low hit rate can yield a meaningful at-least-one-hit probability; reuse can move the long-run mean positive. | Empirical + model projection |
 | **Tiny causal Transformer** | 90,030 parameters; 3 training seeds; 160 verified tasks per seed | Macro-plan exploration beats matched-budget temperature sampling; verified rare routes consolidate into default pass@1, with partial forgetting and failed entropy gating. | Synthetic mechanism pilot |
 
