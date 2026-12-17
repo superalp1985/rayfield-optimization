@@ -111,3 +111,21 @@ one-shot negative mean and “one success is enough after reuse” can coexist.
 
 This is a mechanism proof in a synthetic task, not a natural-language LLM
 result.
+
+## Study 6: CPRS pilot — constrained parameter route search
+
+- Code: `experiments/cprs/`
+- Report: `docs/cprs_pilot_report.md`
+- Task: Digits-Spurious with a controllable shortcut, MLP, three difficulty
+  levels, six paired confirmation seeds.
+- Dev-tuned `rho=0.03`, bounce `lambda=0.5`; sealed test opened only after
+  configuration freeze.
+- Search was effective: gradient-subspace proposals reduced verify OOD CE from
+  2.69 at the base toward 1.17, and exhaustive verified selection over the
+  shared candidate pool reached 0.853.
+- H1 path-selection mean improvement was +12.0% over endpoint-only, but only
+  4/6 seeds improved.
+- H2 matched-compute anytime AUC was -17.9% versus spending the same budget on
+  more endpoints or more data per endpoint; 0/6 seeds favored the path policy.
+
+Gate failed; the planned full multi-task experiment was not launched.
